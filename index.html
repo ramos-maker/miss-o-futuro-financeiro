@@ -1,0 +1,607 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><base href="https://d16ilfvy4mv02r.cloudfront.net/workspaces/gqXvJLS2Jx7Xkwb3bH6LPVEDyzlliyhk/2cb827cd-b6dc-4912-9c9d-70a14a4d1af6/files/">
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Missão Futuro Financeiro</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #273449;
+    --accent: #6366f1;
+    --accent2: #22d3ee;
+    --green: #22c55e;
+    --red: #ef4444;
+    --yellow: #f59e0b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .game-wrap {
+    width: 100%;
+    max-width: 680px;
+  }
+
+  /* ── SCREENS ── */
+  .screen { display: none; animation: fadeIn .4s ease; }
+  .screen.active { display: block; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(16px); } to { opacity:1; transform:translateY(0); } }
+
+  /* ── INTRO ── */
+  .intro-card {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border: 1px solid #334155;
+    border-radius: 24px;
+    padding: 48px 36px;
+    text-align: center;
+  }
+  .intro-emoji { font-size: 72px; margin-bottom: 16px; }
+  .intro-card h1 { font-size: 2rem; font-weight: 800; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 12px; }
+  .intro-card .subtitle { color: var(--muted); font-size: 1rem; line-height: 1.6; margin-bottom: 24px; }
+  .goal-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 24px 0; text-align: left; }
+  .goal-item { background: var(--surface2); border-radius: 12px; padding: 12px 16px; font-size: 0.9rem; display: flex; align-items: center; gap: 8px; }
+  .btn-start {
+    background: linear-gradient(90deg, var(--accent), #818cf8);
+    color: #fff;
+    border: none;
+    padding: 16px 48px;
+    border-radius: 50px;
+    font-size: 1.1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s, box-shadow .2s;
+    margin-top: 8px;
+  }
+  .btn-start:hover { transform: scale(1.05); box-shadow: 0 8px 32px rgba(99,102,241,.4); }
+
+  /* ── PROGRESS BAR ── */
+  .progress-bar-wrap { margin-bottom: 20px; }
+  .progress-label { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-bottom: 6px; }
+  .progress-track { background: var(--surface); border-radius: 99px; height: 8px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent2)); border-radius: 99px; transition: width .5s ease; }
+
+  /* ── SCORE BAR ── */
+  .score-bar { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border-radius: 12px; padding: 10px 18px; margin-bottom: 16px; }
+  .score-bar .lbl { color: var(--muted); font-size: 0.8rem; }
+  .score-bar .val { font-weight: 800; font-size: 1.1rem; color: var(--accent2); }
+
+  /* ── QUESTION CARD ── */
+  .q-card {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: var(--radius);
+    padding: 28px;
+  }
+  .q-header { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
+  .q-num { background: var(--accent); color: #fff; font-size: 0.75rem; font-weight: 800; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
+  .q-tag { background: var(--surface2); color: var(--muted); font-size: 0.75rem; padding: 4px 12px; border-radius: 99px; }
+  .q-emoji { font-size: 2.2rem; margin-bottom: 10px; }
+  .q-text { font-size: 1.05rem; font-weight: 600; line-height: 1.5; margin-bottom: 8px; }
+  .q-context { color: var(--muted); font-size: 0.88rem; line-height: 1.5; margin-bottom: 22px; }
+
+  /* ── OPTIONS ── */
+  .options { display: flex; flex-direction: column; gap: 12px; }
+  .opt-btn {
+    background: var(--surface2);
+    border: 1px solid #334155;
+    color: var(--text);
+    padding: 14px 18px;
+    border-radius: 12px;
+    text-align: left;
+    cursor: pointer;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    transition: border-color .2s, background .2s, transform .15s;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #2d3f5e; transform: translateX(4px); }
+  .opt-btn .opt-letter { background: var(--accent); color: #fff; font-weight: 800; font-size: 0.8rem; padding: 3px 9px; border-radius: 8px; flex-shrink: 0; margin-top: 1px; }
+  .opt-btn.correct { border-color: var(--green); background: rgba(34,197,94,.12); }
+  .opt-btn.wrong   { border-color: var(--red);   background: rgba(239,68,68,.12); }
+  .opt-btn.neutral { border-color: var(--yellow); background: rgba(245,158,11,.12); }
+  .opt-btn:disabled { cursor: default; }
+
+  /* ── FEEDBACK ── */
+  .feedback-box {
+    margin-top: 18px;
+    border-radius: 12px;
+    padding: 16px 18px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    display: none;
+    animation: fadeIn .3s ease;
+  }
+  .feedback-box.show { display: block; }
+  .feedback-box.pos { background: rgba(34,197,94,.1); border: 1px solid rgba(34,197,94,.4); }
+  .feedback-box.neg { background: rgba(239,68,68,.1);  border: 1px solid rgba(239,68,68,.4); }
+  .feedback-box.neu { background: rgba(245,158,11,.1); border: 1px solid rgba(245,158,11,.4); }
+  .feedback-pts { font-weight: 800; font-size: 1.1rem; margin-bottom: 4px; }
+  .btn-next {
+    margin-top: 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 13px 32px;
+    border-radius: 50px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: none;
+    width: 100%;
+    transition: opacity .2s;
+  }
+  .btn-next.show { display: block; }
+  .btn-next:hover { opacity: .85; }
+
+  /* ── RESULT ── */
+  .result-card {
+    background: var(--surface);
+    border: 1px solid #334155;
+    border-radius: 24px;
+    padding: 40px 32px;
+    text-align: center;
+  }
+  .result-trophy { font-size: 80px; margin-bottom: 12px; }
+  .result-title { font-size: 1.8rem; font-weight: 800; margin-bottom: 8px; }
+  .result-sub { color: var(--muted); font-size: 0.95rem; line-height: 1.6; margin-bottom: 28px; }
+  .result-score-big { font-size: 3.5rem; font-weight: 900; background: linear-gradient(90deg, var(--accent), var(--accent2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .result-max { color: var(--muted); font-size: 0.85rem; margin-top: 2px; margin-bottom: 28px; }
+  .result-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 28px; text-align: left; }
+  .result-stat { background: var(--surface2); border-radius: 12px; padding: 14px 16px; }
+  .result-stat .s-label { color: var(--muted); font-size: 0.75rem; margin-bottom: 4px; }
+  .result-stat .s-val { font-weight: 700; font-size: 1rem; }
+  .result-tips { background: var(--surface2); border-radius: 14px; padding: 18px; text-align: left; margin-bottom: 24px; }
+  .result-tips h3 { font-size: 0.9rem; color: var(--accent2); margin-bottom: 10px; }
+  .result-tips li { font-size: 0.85rem; color: var(--muted); line-height: 1.6; margin-left: 16px; }
+  .btn-restart {
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    color: #fff;
+    border: none;
+    padding: 14px 40px;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform .2s;
+  }
+  .btn-restart:hover { transform: scale(1.04); }
+
+  @media(max-width:500px){
+    .goal-list, .result-grid { grid-template-columns: 1fr; }
+    .intro-card { padding: 32px 20px; }
+    .q-card { padding: 20px 16px; }
+  }
+</style>
+</head>
+<body>
+<div class="game-wrap">
+
+  <!-- ══════════════════ INTRO ══════════════════ -->
+  <div class="screen active" id="screen-intro">
+    <div class="intro-card">
+      <div class="intro-emoji">🎯</div>
+      <h1>Missão Futuro Financeiro</h1>
+      <p class="subtitle">Você acabou de completar <strong>18 anos</strong> e recebeu <strong>R$ 2.000</strong> para iniciar sua vida financeira. São <strong>20 decisões</strong> que vão moldar seu futuro.</p>
+      <div class="goal-list">
+        <div class="goal-item">💰 Reserva de emergência</div>
+        <div class="goal-item">📈 Investimentos inteligentes</div>
+        <div class="goal-item">🧠 Mentalidade financeira</div>
+        <div class="goal-item">⚖️ Poucas dívidas</div>
+        <div class="goal-item">🏠 Independência financeira</div>
+        <div class="goal-item">🎓 Desenvolvimento pessoal</div>
+      </div>
+      <p class="subtitle" style="font-size:.85rem">Cada escolha tem consequências reais. Pense antes de decidir!</p>
+      <button class="btn-start" onclick="startGame()">▶ Começar a Missão</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ QUESTION ══════════════════ -->
+  <div class="screen" id="screen-question">
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span id="prog-text">Pergunta 1 de 20</span>
+        <span id="prog-pct">0%</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="score-bar">
+      <span class="lbl">⭐ Pontuação atual</span>
+      <span class="val" id="score-display">0 pts</span>
+    </div>
+    <div class="q-card">
+      <div class="q-header">
+        <span class="q-num" id="q-num-badge">Q1</span>
+        <span class="q-tag" id="q-tag">Tema</span>
+      </div>
+      <div class="q-emoji" id="q-emoji">💰</div>
+      <div class="q-text" id="q-text">Pergunta</div>
+      <div class="q-context" id="q-context"></div>
+      <div class="options" id="options-container"></div>
+      <div class="feedback-box" id="feedback-box">
+        <div class="feedback-pts" id="feedback-pts"></div>
+        <div id="feedback-msg"></div>
+      </div>
+      <button class="btn-next" id="btn-next" onclick="nextQuestion()">Próxima decisão →</button>
+    </div>
+  </div>
+
+  <!-- ══════════════════ RESULT ══════════════════ -->
+  <div class="screen" id="screen-result">
+    <div class="result-card">
+      <div class="result-trophy" id="res-trophy">🏆</div>
+      <div class="result-title" id="res-title">Mestre das Finanças</div>
+      <div class="result-sub" id="res-sub">Você tomou ótimas decisões!</div>
+      <div class="result-score-big" id="res-score">0</div>
+      <div class="result-max">pontos de 60 possíveis</div>
+      <div class="result-grid" id="res-grid"></div>
+      <div class="result-tips" id="res-tips"></div>
+      <button class="btn-restart" onclick="restartGame()">🔄 Jogar Novamente</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ══════════════════════════════════════════
+// DADOS DAS 20 PERGUNTAS
+// ══════════════════════════════════════════
+const questions = [
+  {
+    emoji:"💰", tag:"Primeiro Salário", q:"Você recebeu seu primeiro salário de R$ 1.200 como assistente administrativo.",
+    context:"Ainda mora com os pais e não paga aluguel. O que fará com o salário?",
+    options:[
+      {l:"A", text:"Gastar tudo em lazer e roupas — você merece!", pts:-2, type:"neg", fb:"Diversão sem planejamento é o primeiro passo para nunca sair do lugar. Sem reserva, qualquer imprevisto vira crise."},
+      {l:"B", text:"Guardar 20% (R$240), pagar despesas básicas e usar o restante com equilíbrio", pts:3, type:"pos", fb:"Parabéns! A regra 50-30-20 (necessidades, desejos, poupança) é um clássico da educação financeira."},
+      {l:"C", text:"Comprar um celular parcelado em 12x para parecer bem-sucedido", pts:-1, type:"neg", fb:"Dívida no início da carreira compromete meses de renda. Aparência de riqueza ≠ riqueza real."},
+    ]
+  },
+  {
+    emoji:"🧠", tag:"Mentalidade", q:"Você ouve: 'Investir é coisa de gente rica. Com esse salário não adianta.'",
+    context:"Essa crença é muito comum entre jovens. Como você reage?",
+    options:[
+      {l:"A", text:"Concordo — vou esperar ganhar mais para pensar nisso", pts:-2, type:"neg", fb:"Essa é a armadilha da mentalidade escassa. Quem espera 'ter mais' raramente começa a investir."},
+      {l:"B", text:"Talvez... vou deixar o dinheiro na poupança por enquanto", pts:0, type:"neu", fb:"Poupança é melhor que nada, mas rende abaixo da inflação. É um começo, mas não o ideal."},
+      {l:"C", text:"Não concordo. Vou pesquisar investimentos para o meu perfil agora", pts:3, type:"pos", fb:"Mentalidade de crescimento! R$100/mês com juros compostos por 17 anos se transforma em muito dinheiro."},
+    ]
+  },
+  {
+    emoji:"🚨", tag:"Emergência", q:"Seu notebook (essencial para o trabalho remoto) quebrou. Custo de reparo: R$ 900.",
+    context:"Você tem R$ 600 guardados. O que fará?",
+    options:[
+      {l:"A", text:"Usar toda a reserva + pedir os R$300 restantes emprestado a um amigo", pts:1, type:"neu", fb:"Razoável, mas sua reserva zera e a dívida com amigo pode gerar conflito. Reconstrua a reserva urgente."},
+      {l:"B", text:"Fazer empréstimo pessoal no banco (juros de 8% ao mês)", pts:-3, type:"neg", fb:"Empréstimo pessoal com juros altos é uma das piores decisões financeiras. R$900 vira uma dívida enorme."},
+      {l:"C", text:"Usar R$ 600 da reserva + vender algo que não usa mais para completar", pts:3, type:"pos", fb:"Excelente! Usar a reserva para emergências é exatamente o propósito dela. Criatividade para complementar = 👏"},
+    ]
+  },
+  {
+    emoji:"💳", tag:"Cartão de Crédito", q:"Você recebeu uma proposta de cartão de crédito com limite de R$ 5.000.",
+    context:"Nunca usou cartão antes. Como vai encarar esse produto financeiro?",
+    options:[
+      {l:"A", text:"Usar o limite todo e pagar o mínimo mensalmente", pts:-3, type:"neg", fb:"Rotativo do cartão tem juros de até 400% ao ano! Pagar só o mínimo é a rota mais rápida para a inadimplência."},
+      {l:"B", text:"Recusar — cartão de crédito só traz problemas", pts:0, type:"neu", fb:"Prudente, mas cartão usado com disciplina acumula pontos, protege compras e não cobra juros se pago integralmente."},
+      {l:"C", text:"Aceitar, mas usar no máximo 30% do limite e pagar 100% da fatura todo mês", pts:3, type:"pos", fb:"Perfeito! Essa é a estratégia correta. Cartão bem gerenciado é um aliado, não um vilão."},
+    ]
+  },
+  {
+    emoji:"📚", tag:"Educação", q:"Uma plataforma online oferece um curso de especialização na sua área por R$ 800.",
+    context:"Você tem R$ 800 guardados. Isso vai zerar sua reserva. O que decidir?",
+    options:[
+      {l:"A", text:"Comprar imediatamente — educação é sempre investimento", pts:1, type:"neu", fb:"Educação é valiosa, mas zerar a reserva é arriscado. E nem todo curso gera retorno garantido. Avalie o custo-benefício."},
+      {l:"B", text:"Pesquisar se há versão gratuita, bolsas ou parcelamento sem juros antes de decidir", pts:3, type:"pos", fb:"Inteligente! Muitas plataformas têm bolsas ou versões gratuitas. Preservar a reserva enquanto se qualifica é o melhor caminho."},
+      {l:"C", text:"Ignorar — prefiro guardar o dinheiro na poupança", pts:-1, type:"neg", fb:"Capital humano é o melhor investimento nos seus 20 anos. Ignorar qualificação pode custar muito mais no futuro."},
+    ]
+  },
+  {
+    emoji:"🏠", tag:"Moradia", q:"Com 22 anos, você está pensando em sair da casa dos pais.",
+    context:"Salário atual: R$ 2.500. Um apartamento custa R$ 1.200/mês (aluguel + contas). O que faz?",
+    options:[
+      {l:"A", text:"Alugar o apartamento sozinho agora — independência é prioridade", pts:-1, type:"neg", fb:"Gastar 48% do salário com moradia compromete investimentos e reserva. O padrão saudável é no máximo 30%."},
+      {l:"B", text:"Dividir apartamento com um amigo de confiança (R$700 cada)", pts:3, type:"pos", fb:"Excelente decisão! Divide custos, preserva dinheiro para investir e ainda tem companhia. Muito comum entre jovens bem-sucedidos."},
+      {l:"C", text:"Ficar em casa dos pais e guardar todo o dinheiro de aluguel por mais 2 anos", pts:2, type:"pos", fb:"Ótima estratégia se o ambiente familiar for saudável. Guardar 2 anos de 'aluguel imaginário' cria uma base financeira sólida."},
+    ]
+  },
+  {
+    emoji:"📈", tag:"Investimentos", q:"Você tem R$ 2.000 guardados e quer começar a investir.",
+    context:"Um amigo indica 3 opções diferentes. Qual você escolhe?",
+    options:[
+      {l:"A", text:"Tesouro Direto (Selic) — seguro, rentável e acessível a partir de R$30", pts:3, type:"pos", fb:"Excelente escolha para começar! Garantido pelo governo, supera a poupança e tem alta liquidez. Ideal para reserva e primeiros investimentos."},
+      {l:"B", text:"Ação de uma empresa que um influenciador indicou no TikTok", pts:-2, type:"neg", fb:"Atenção! Nunca invista baseado em dicas de influenciadores sem análise. Muitos são pagos para promover ativos."},
+      {l:"C", text:"Fundo de Investimento do banco com taxa de administração de 3% ao ano", pts:0, type:"neu", fb:"Taxa de 3% a.a. é abusiva e consome boa parte do rendimento. Existem fundos e ETFs muito melhores com taxas abaixo de 0,5%."},
+    ]
+  },
+  {
+    emoji:"🛒", tag:"Consumo Consciente", q:"A Black Friday chegou. Um tênis de R$ 600 está 'com 50% de desconto' por R$ 300.",
+    context:"Você não precisava de tênis. Seu atual está em bom estado. O que faz?",
+    options:[
+      {l:"A", text:"Comprar — é uma oportunidade incrível que não volta!", pts:-2, type:"neg", fb:"Isso se chama compra por impulso disfarçada de 'oportunidade'. Se não precisava antes da promoção, não precisa agora."},
+      {l:"B", text:"Pesquisar se o preço realmente caiu usando apps de monitoramento de preço", pts:2, type:"pos", fb:"Ótimo! Muitas lojas inflacionam o preço antes da Black Friday. Verificar histórico de preço é fundamental."},
+      {l:"C", text:"Não comprar — consumo consciente é prioridade", pts:3, type:"pos", fb:"Perfeito! Antes de comprar, pergunte-se: preciso disso? Tenho dinheiro? Esperei 48h para pensar? Se não, não compre."},
+    ]
+  },
+  {
+    emoji:"💼", tag:"Renda Extra", q:"Você tem habilidade em design gráfico. Um colega oferece um freela de R$ 500.",
+    context:"Levaria 2 finais de semana. Você está um pouco cansado do trabalho. O que decide?",
+    options:[
+      {l:"A", text:"Aceitar — renda extra acelera qualquer objetivo financeiro", pts:3, type:"pos", fb:"Correto! Aumentar a renda é mais eficaz do que só cortar gastos. Use o extra para investir, não para gastar mais."},
+      {l:"B", text:"Recusar — descanso é mais importante que dinheiro agora", pts:1, type:"neu", fb:"Equilíbrio é válido, mas rejeitar toda renda extra limita seu crescimento financeiro. Avalie caso a caso."},
+      {l:"C", text:"Aceitar e gastar os R$ 500 em lazer como 'recompensa'", pts:-1, type:"neg", fb:"Trabalhou o dobro para não evoluir. Renda extra deve cumprir um propósito: quitar dívida, investir ou reserva."},
+    ]
+  },
+  {
+    emoji:"🏦", tag:"Previdência", q:"Sua empresa oferece previdência privada com contrapartida: para cada R$1 que você coloca, a empresa coloca R$1.",
+    context:"O aporte mínimo é R$ 150/mês. Você tem 23 anos. O que decide?",
+    options:[
+      {l:"A", text:"Participar — dinheiro dobrado desde já, com imposto diferido", pts:3, type:"pos", fb:"Uma das melhores decisões possíveis! Matching da empresa é literalmente dinheiro grátis. Não participar é deixar salário na mesa."},
+      {l:"B", text:"Deixar para participar quando ganhar mais", pts:-1, type:"neg", fb:"Quanto mais cedo, maior o efeito dos juros compostos. Esperar 5 anos pode custar dezenas de milhares no futuro."},
+      {l:"C", text:"Não confio em previdência — prefiro investir por conta própria em ações", pts:1, type:"neu", fb:"Autogestão é válida, mas abrir mão do matching da empresa nunca faz sentido. O ideal seria fazer os dois."},
+    ]
+  },
+  {
+    emoji:"🚗", tag:"Dívidas", q:"Você quer comprar um carro usado de R$ 20.000. Tem R$ 5.000 guardados.",
+    context:"O vendedor propõe: entrada de R$5.000 + 48x de R$450 (total: R$26.600). O que faz?",
+    options:[
+      {l:"A", text:"Fechar o negócio — preciso do carro para trabalhar", pts:-2, type:"neg", fb:"R$6.600 de juros em 4 anos! Avalie transporte público, carona ou esperar mais 1 ano para comprar à vista."},
+      {l:"B", text:"Guardar por mais 12 meses, juntar R$15.000 e financiar apenas o restante", pts:2, type:"pos", fb:"Boa estratégia! Menos dívida = menos juros = mais sobra para investir. Parcelar menos tempo também ajuda."},
+      {l:"C", text:"Comprar um carro mais barato à vista (R$5.000) e sem dívidas", pts:3, type:"pos", fb:"Excelente! Carro é passivo (gera custos). Sem dívida, você tem fluxo de caixa livre para investir a diferença."},
+    ]
+  },
+  {
+    emoji:"📊", tag:"Orçamento", q:"Você percebe que no fim do mês sempre 'sobra mês no salário'. O que faz?",
+    context:"Ganha R$ 2.800 e não sabe para onde vai o dinheiro.",
+    options:[
+      {l:"A", text:"Anotar tudo que gasta por 30 dias em um app de finanças pessoais", pts:3, type:"pos", fb:"Perfeito ponto de partida! Consciência de gastos é o primeiro passo. Depois vem o planejamento."},
+      {l:"B", text:"Cortar todos os lazer e lazer até equilibrar — viver no modo econômico", pts:0, type:"neu", fb:"Cortar tudo é insustentável. O ideal é identificar o que você realmente valoriza e cortar o que é supérfluo."},
+      {l:"C", text:"Pedir aumento — o problema é o salário, não os gastos", pts:-1, type:"neg", fb:"Quem não sabe gerenciar R$2.800 provavelmente também não saberá gerenciar R$3.500. O problema pode ser comportamental."},
+    ]
+  },
+  {
+    emoji:"🪙", tag:"Criptomoedas", q:"Um grupo de WhatsApp promete retorno de 30% ao mês investindo em criptomoedas.",
+    context:"Pedem R$ 1.000 de entrada. Já viram 'prints de lucros' de outros participantes. O que faz?",
+    options:[
+      {l:"A", text:"Entrar — esse pessoal está ganhando muito e eu não posso ficar de fora", pts:-3, type:"neg", fb:"GOLPE! Esquemas de pirâmide prometem retornos impossíveis. Prints de lucro são facilmente falsificados. Denuncie ao Procon."},
+      {l:"B", text:"Pesquisar se é regulamentado pelo Banco Central antes de qualquer decisão", pts:3, type:"pos", fb:"Atitude correta! Investimentos legítimos são regulados pela CVM. Retornos de 30%/mês são matematicamente insustentáveis."},
+      {l:"C", text:"Entrar com R$200 apenas para 'testar'", pts:-2, type:"neg", fb:"Mesmo R$200 pode ser perdido. Além disso, seu contato pode ser usado para atrair outras vítimas. Fuja de pirâmides!"},
+    ]
+  },
+  {
+    emoji:"📱", tag:"Lifestyle", q:"Seus amigos vivem viajando e postando nas redes. Você sente pressão para gastar igual.",
+    context:"Seu salário não comporta esse estilo de vida ainda. O que faz?",
+    options:[
+      {l:"A", text:"Parcelar viagens e shows para não ficar de fora — FOMO real", pts:-2, type:"neg", fb:"Viver para as redes é caríssimo. Muitos posts de viagem escondem dívidas enormes. Comparação social destrói finanças."},
+      {l:"B", text:"Planejar uma viagem barata a cada 6 meses dentro do orçamento", pts:3, type:"pos", fb:"Equilíbrio perfeito! Experiências têm valor, mas dentro da realidade financeira. Planejamento transforma sonho em realidade."},
+      {l:"C", text:"Parar de seguir essas contas e focar no seu caminho financeiro", pts:2, type:"pos", fb:"Curar seu feed pode curar seu bolso. Exposição constante a consumismo aumenta impulso de gastos desnecessários."},
+    ]
+  },
+  {
+    emoji:"🎓", tag:"Educação", q:"Você tem 24 anos e considera fazer uma pós-graduação. Custo: R$ 15.000.",
+    context:"Não tem essa quantia. O que faz?",
+    options:[
+      {l:"A", text:"Financiar tudo com crédito educativo sem pesquisar alternativas", pts:-1, type:"neg", fb:"Dívida educacional pode ser armadilha se não analisar o ROI (retorno sobre investimento) do curso. Pesquise antes."},
+      {l:"B", text:"Buscar bolsas, programas governamentais (PROUNI, FIES) ou empresa que subsidie", pts:3, type:"pos", fb:"Excelente! Muitas empresas pagam pós de funcionários. Bolsas podem cobrir até 100%. Pesquisa antes de gastar."},
+      {l:"C", text:"Desistir — não tenho dinheiro agora", pts:-2, type:"neg", fb:"Desenvolvimento profissional amplia ganhos futuros. Há sempre alternativas: EAD, cursos livres, bolsas parciais. Não desista."},
+    ]
+  },
+  {
+    emoji:"💰", tag:"Aumento Salarial", q:"Você recebeu um aumento de R$ 600/mês. Qual a melhor decisão?",
+    context:"Inflação do período foi de R$150. Seu custo de vida atual já está equilibrado.",
+    options:[
+      {l:"A", text:"Aumentar o padrão de vida proporcionalmente — mereci!", pts:-2, type:"neg", fb:"Isso é 'inflação do estilo de vida' — o principal inimigo da riqueza. Quem aumenta gastos com cada aumento nunca acumula patrimônio."},
+      {l:"B", text:"Corrigir somente R$150 pela inflação e investir os R$450 restantes", pts:3, type:"pos", fb:"Estratégia dos ricos! Aumentar investimentos quando a renda sobe é o segredo do enriquecimento progressivo."},
+      {l:"C", text:"Guardar metade e gastar a outra metade em algo que desejava", pts:1, type:"neu", fb:"Razoável! Recompensar-se é saudável, mas poderia investir mais. O ideal seria 75% investido e 25% de lazer."},
+    ]
+  },
+  {
+    emoji:"🔒", tag:"Seguros", q:"Você comprou seu primeiro carro. O seguro total custa R$ 2.400/ano (R$ 200/mês).",
+    context:"Parece caro, mas o carro vale R$ 18.000. O que decide?",
+    options:[
+      {l:"A", text:"Não fazer — é caro e nunca acontece nada", pts:-2, type:"neg", fb:"Risco elevado! Um sinistro sem seguro pode zerar anos de economia. Seguros protegem patrimônio contra eventos de baixa probabilidade e alto impacto."},
+      {l:"B", text:"Contratar o seguro e incluir no orçamento como custo fixo", pts:3, type:"pos", fb:"Decisão madura! Seguro é transferência de risco. R$200/mês é muito menos que reconstruir um patrimônio de R$18.000 zerado."},
+      {l:"C", text:"Pesquisar cotações em múltiplas seguradoras para encontrar o melhor custo-benefício", pts:3, type:"pos", fb:"Excelente! Cotação em 3+ seguradoras pode economizar até 40%. Sempre compare cobertura × preço, não apenas o valor."},
+    ]
+  },
+  {
+    emoji:"🤝", tag:"Networking", q:"Uma mentora bem-sucedida oferece acompanhamento gratuito por 3 meses.",
+    context:"Exige comprometimento: leituras semanais, tarefas e 2h de reunião aos sábados. O que faz?",
+    options:[
+      {l:"A", text:"Aceitar e se comprometer totalmente", pts:3, type:"pos", fb:"Incrível oportunidade! Mentoria reduz anos de aprendizado. Acesso a um mentor experiente é um dos maiores aceleradores de carreira e finanças."},
+      {l:"B", text:"Aceitar, mas sem garantir presença constante", pts:-1, type:"neg", fb:"Falta de comprometimento desperdiça a oportunidade e desrespeita o tempo da mentora. Aceite só se puder se dedicar."},
+      {l:"C", text:"Recusar — não tenho tempo nem paciência para isso", pts:-2, type:"neg", fb:"Aprendizado contínuo e mentoria são diferenciais imensos. Recusar sem tentar é desperdiçar capital de relacionamento."},
+    ]
+  },
+  {
+    emoji:"🎯", tag:"Metas Financeiras", q:"Com 25 anos, você quer traçar metas para os próximos 10 anos. O que faz?",
+    context:"Tem R$ 8.000 investidos, salário de R$ 3.500 e poucas dívidas.",
+    options:[
+      {l:"A", text:"Definir metas vagas como 'juntar dinheiro e ficar rico'", pts:-1, type:"neg", fb:"Metas vagas geram resultados vagos. Sem especificidade, prazo e valor definido, é impossível medir progresso."},
+      {l:"B", text:"Criar metas SMART: específicas, mensuráveis, atingíveis, relevantes e com prazo", pts:3, type:"pos", fb:"Perfeito! Ex: 'Ter R$100.000 investidos até os 32 anos, aportando R$600/mês com retorno de 12% a.a.' — isso é uma meta real."},
+      {l:"C", text:"Seguir o plano de um influenciador de finanças sem adaptar à sua realidade", pts:0, type:"neu", fb:"Conteúdo financeiro é inspiração, não manual. Cada situação é única. Adapte estratégias à SUA renda, dívidas e objetivos."},
+    ]
+  },
+  {
+    emoji:"🌱", tag:"Juros Compostos", q:"Você tem R$ 200/mês para investir. Calculou duas opções:",
+    context:"A) Começar hoje por 20 anos com 1% ao mês. B) Esperar 5 anos e investir R$400/mês por 15 anos com 1% ao mês.",
+    options:[
+      {l:"A", text:"Opção A: Começar com R$200 agora mesmo", pts:3, type:"pos", fb:"CERTÍSSIMO! R$200/mês por 20 anos a 1% a.m. = ~R$198.000. R$400/mês por 15 anos = ~R$160.000. Começar cedo supera dobrar o aporte!"},
+      {l:"B", text:"Opção B: Esperar e investir mais", pts:-2, type:"neg", fb:"Intuição errada! O tempo é o maior multiplicador dos juros compostos. Cada ano de atraso custa muito mais do que parece."},
+      {l:"C", text:"Não sei calcular isso, então não vou investir agora", pts:-3, type:"neg", fb:"Ignorância financeira é cara. Vale mais começar imperfeito do que não começar. Invista em educação financeira hoje mesmo."},
+    ]
+  }
+];
+
+// ══════════════════════════════════════════
+// ESTADO DO JOGO
+// ══════════════════════════════════════════
+let currentQ = 0;
+let score = 0;
+let answered = false;
+let results = [];
+
+function startGame(){
+  currentQ = 0; score = 0; results = []; answered = false;
+  showScreen('screen-question');
+  renderQuestion();
+}
+
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function renderQuestion(){
+  answered = false;
+  const q = questions[currentQ];
+  const pct = Math.round((currentQ/questions.length)*100);
+  document.getElementById('prog-text').textContent = `Pergunta ${currentQ+1} de ${questions.length}`;
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('score-display').textContent = score + ' pts';
+  document.getElementById('q-num-badge').textContent = 'Q' + (currentQ+1);
+  document.getElementById('q-tag').textContent = q.tag;
+  document.getElementById('q-emoji').textContent = q.emoji;
+  document.getElementById('q-text').textContent = q.q;
+  document.getElementById('q-context').textContent = q.context;
+
+  const fb = document.getElementById('feedback-box');
+  fb.className = 'feedback-box';
+  fb.style.display = 'none';
+  document.getElementById('btn-next').className = 'btn-next';
+
+  const container = document.getElementById('options-container');
+  container.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'opt-btn';
+    btn.innerHTML = `<span class="opt-letter">${opt.l}</span><span>${opt.text}</span>`;
+    btn.onclick = () => selectOption(i);
+    container.appendChild(btn);
+  });
+}
+
+function selectOption(idx){
+  if(answered) return;
+  answered = true;
+  const q = questions[currentQ];
+  const chosen = q.options[idx];
+  score += chosen.pts;
+  if(score < 0) score = 0;
+  results.push({ q: q.q, pts: chosen.pts, tag: q.tag });
+
+  const btns = document.querySelectorAll('.opt-btn');
+  btns.forEach((btn, i) => {
+    btn.disabled = true;
+    if(i === idx){
+      btn.classList.add(q.options[i].type === 'pos' ? 'correct' : q.options[i].type === 'neg' ? 'wrong' : 'neutral');
+    }
+  });
+
+  const fb = document.getElementById('feedback-box');
+  fb.style.display = 'block';
+  fb.className = 'feedback-box show ' + (chosen.type === 'pos' ? 'pos' : chosen.type === 'neg' ? 'neg' : 'neu');
+  document.getElementById('feedback-pts').textContent = (chosen.pts >= 0 ? '+' : '') + chosen.pts + ' pontos ' + (chosen.pts > 0 ? '✅' : chosen.pts < 0 ? '❌' : '⚠️');
+  document.getElementById('feedback-msg').textContent = chosen.fb;
+
+  document.getElementById('score-display').textContent = score + ' pts';
+
+  const btnNext = document.getElementById('btn-next');
+  btnNext.className = 'btn-next show';
+  btnNext.textContent = currentQ < questions.length - 1 ? 'Próxima decisão →' : '🏁 Ver Resultado Final';
+}
+
+function nextQuestion(){
+  currentQ++;
+  if(currentQ >= questions.length){ showResult(); return; }
+  renderQuestion();
+  document.getElementById('screen-question').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function showResult(){
+  showScreen('screen-result');
+  const max = 60;
+  let tier, trophy, sub, tips;
+  if(score >= 45){
+    tier='🏆 Mestre das Finanças'; trophy='🏆';
+    sub='Você tomou decisões excepcionais! Seu futuro financeiro está sendo construído com inteligência, disciplina e visão de longo prazo. Continue assim!';
+    tips=['Explore renda variável (ações, FIIs) para acelerar o patrimônio','Considere abrir seu próprio CNPJ como MEI para renda extra','Construa uma carteira diversificada com renda fixa e variável','Aprenda sobre Imposto de Renda e declaração de investimentos'];
+  } else if(score >= 30){
+    tier='💵 Planejador Financeiro'; trophy='💵';
+    sub='Você está no caminho certo! Tem boas bases, mas ainda há espaço para melhorar. Foque nos pontos onde perdeu pontos.';
+    tips=['Revise seu orçamento mensal com a regra 50-30-20','Monte ou reforce sua reserva de emergência (6 meses de gastos)','Automatize investimentos mensais para não depender da disciplina','Leia pelo menos 1 livro de finanças por trimestre'];
+  } else if(score >= 15){
+    tier='⚠️ Sobrevivente Financeiro'; trophy='⚠️';
+    sub='Você ainda está desenvolvendo seus hábitos financeiros. Pequenas mudanças de comportamento hoje geram grandes resultados nos próximos anos.';
+    tips=['Comece registrando TODOS os gastos por 30 dias','Monte uma reserva de emergência antes de qualquer investimento','Evite dívidas com juros altos (cartão rotativo, cheque especial)','Siga criadores de conteúdo de educação financeira confiáveis'];
+  } else {
+    tier='🆘 Iniciante Financeiro'; trophy='🆘';
+    sub='Suas decisões trouxeram muitos riscos financeiros. Mas o mais importante é: você identificou onde errar e pode mudar agora!';
+    tips=['Leia "Pai Rico Pai Pobre" ou "Os Segredos da Mente Milionária"','Faça um curso gratuito de educação financeira (ex: ENEF)','Quite todas as dívidas com juros altos antes de qualquer coisa','Encontre um mentor ou grupo de educação financeira para jovens'];
+  }
+
+  document.getElementById('res-trophy').textContent = trophy;
+  document.getElementById('res-title').textContent = tier;
+  document.getElementById('res-sub').textContent = sub;
+  document.getElementById('res-score').textContent = score;
+
+  const positives = results.filter(r=>r.pts>0).length;
+  const negatives = results.filter(r=>r.pts<0).length;
+  const neutrals  = results.filter(r=>r.pts===0).length;
+
+  document.getElementById('res-grid').innerHTML = `
+    <div class="result-stat"><div class="s-label">✅ Decisões acertadas</div><div class="s-val" style="color:var(--green)">${positives} de 20</div></div>
+    <div class="result-stat"><div class="s-label">❌ Decisões a melhorar</div><div class="s-val" style="color:var(--red)">${negatives} de 20</div></div>
+    <div class="result-stat"><div class="s-label">⚠️ Decisões neutras</div><div class="s-val" style="color:var(--yellow)">${neutrals} de 20</div></div>
+    <div class="result-stat"><div class="s-label">📊 Pontuação máxima possível</div><div class="s-val">${max} pts</div></div>
+  `;
+
+  document.getElementById('res-tips').innerHTML = `
+    <h3>💡 Próximos passos para você:</h3>
+    <ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul>
+  `;
+}
+
+function restartGame(){
+  showScreen('screen-intro');
+}
+</script>
+</body>
+</html>
+</artifact>
+
+## ✅ Jogo completo com 20 perguntas!
+
+Aqui está um resumo do que foi construído:
+
+### 🎮 Estrutura do Jogo
+
+| Fase | Perguntas | Temas abordados |
+|------|-----------|-----------------|
+| Início de carreira | 1–5 | Salário, mentalidade, emergência, cartão de crédito, educação |
+| Vida adulta | 6–10 | Moradia, investimentos, consumo consciente, renda extra, previdência |
+| Complexidade real | 11–15 | Financiamento de carro, orçamento, golpes, lifestyle, pós-graduação |
+| Crescimento | 16–20 | Aumento salarial, seguros, networking, metas SMART, juros compostos |
+
+### 📊 Sistema de Pontuação
+- **45–60 pts →** 🏆 Mestre das Finanças
+- **30–44 pts →** 💵 Planejador Financeiro
+- **15–29 pts →** ⚠️ Sobrevivente Financeiro
+- **0–14 pts →** 🆘 Iniciante Financeiro
+
+### 🚀 Diferenciais
+- Feedback educativo detalhado em cada resposta
+- Barra de progresso visual
+- Tela final com estatísticas personalizadas + plano de ação
+- Totalmente responsivo para mobile
